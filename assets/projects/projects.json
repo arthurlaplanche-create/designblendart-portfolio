@@ -1,0 +1,132 @@
+[
+  {
+    "id": "energy-stream-digital-topography-loop",
+    "title": "Energy Stream - Digital Topography Loop",
+    "category": "Motion and Sci-Fi",
+    "categorySlug": "motion",
+    "year": "2025",
+    "engine": "Blender",
+    "image": "",
+    "compareImage": "",
+    "compareLabel": "",
+    "video": "assets/projects/0001-0250.mp4",
+    "model3d": null,
+    "summary": "A visual exploration merging luminous energy and techno-organic surfaces. This animated study presents undulating abstract curves traversed by shifting waves of orange light, evoking the emergence of data through a digital landscape. All geometry and effects were created procedurally in Blender, leveraging curve modifiers, emission shaders, and camera depth-of-field for cinematic impact.",
+    "description": "A visual exploration merging luminous energy and techno-organic surfaces. This animated study presents undulating abstract curves traversed by shifting waves of orange light, evoking the emergence of data through a digital landscape. All geometry and effects were created procedurally in Blender, leveraging curve modifiers, emission shaders, and camera depth-of-field for cinematic impact.",
+    "techNotes": "The concept was to illustrate a rhythmic flow—data or energy—moving seamlessly across a pixelated field, reminiscent of electronic topography or futuristic circuit boards. Variations in intensity and movement were achieved through animation nodes and custom shader tweaks.",
+    "tools": [
+      "Blender",
+      "Cycles",
+      "Geometry Nodes",
+      "Light Trails"
+    ]
+  },
+  {
+    "id": "scifi-animation",
+    "title": "SciFi Animation - Étude de Mouvement",
+    "category": "Motion and Sci-Fi",
+    "categorySlug": "motion",
+    "year": "2025",
+    "engine": "Blender / Cycles and Eevee",
+    "image": "",
+    "compareImage": "",
+    "compareLabel": "",
+    "video": "assets/projects/SciFi-Animation_Compress.mp4",
+    "model3d": null,
+    "summary": "Animation 3D de science-fiction compressée pour aperçu fluide dans le portfolio.",
+    "description": "Essai d'animation et de mise en scène orienté science-fiction pour tester l'intégration de séquences vidéo dans la vitrine DesignBlendArt.",
+    "techNotes": "Survole la carte pour lancer la boucle muette, ou clique pour ouvrir le lecteur complet dans la fenêtre.",
+    "tools": [
+      "Blender",
+      "Animation",
+      "MP4 Loop",
+      "Sci-Fi"
+    ]
+  },
+  {
+    "id": "keyboard-render",
+    "title": "Clavier Mécanique - Étude Produit",
+    "category": "Product Design and Viz",
+    "categorySlug": "product",
+    "year": "2025",
+    "engine": "Cycles X",
+    "image": "assets/projects/RenderKeyBoard.png",
+    "compareImage": "",
+    "compareLabel": "Wireframe",
+    "video": "",
+    "model3d": null,
+    "summary": "Modélisation hard-surface et mise en lumière studio d'un clavier sous Blender.",
+    "description": "Travail de précision sur les touches, le châssis, les chanfreins et la lecture des reflets en rendu produit.",
+    "techNotes": "Éclairage dirigé pour souligner les arêtes et matières contrastées entre touches mates et châssis.",
+    "tools": [
+      "Blender 4.x",
+      "Cycles",
+      "Hard-Surface",
+      "Studio Lighting"
+    ]
+  },
+  {
+    "id": "strawberry-wireframe",
+    "title": "Strawberry - Low Poly et Maillage Filaire",
+    "category": "LowPoly and Stylized",
+    "categorySlug": "stylized",
+    "year": "2025",
+    "engine": "Cycles X",
+    "image": "assets/projects/StrawBerry.png",
+    "compareImage": "assets/projects/StrawBerryWireFrame.png",
+    "compareLabel": "Wireframe / Topologie",
+    "video": "",
+    "model3d": null,
+    "summary": "Fraise stylisée en basses polygones avec comparateur interactif Rendu vs Wireframe.",
+    "description": "Exploration stylisée mettant en évidence la propreté du maillage et la douceur des dégradés en rendu final.",
+    "techNotes": "Glisse le curseur dans la fenêtre pour comparer directement le rendu final et le réseau d'arêtes filaires.",
+    "tools": [
+      "Blender 4.x",
+      "Low Poly",
+      "Wireframe Pass",
+      "Stylized Shading"
+    ]
+  },
+  {
+    "id": "lighting-contrast",
+    "title": "Étude d'Éclairage - Ambiance Sombre vs Claire",
+    "category": "Lighting and Contrast",
+    "categorySlug": "lighting",
+    "year": "2025",
+    "engine": "Cycles X",
+    "image": "assets/projects/RenderDark.png",
+    "compareImage": "assets/projects/RenderLight.png",
+    "compareLabel": "Version Claire (RenderLight)",
+    "video": "",
+    "model3d": null,
+    "summary": "Comparaison directe entre une ambiance sombre contrastée et un éclairage clair.",
+    "description": "Mise en regard de deux intentions lumineuses (RenderDark et RenderLight) pour analyser la perception des volumes et du relief.",
+    "techNotes": "Utilise le slider interactif pour basculer progressivement entre le rendu sombre et le rendu clair.",
+    "tools": [
+      "Blender 4.x",
+      "Lighting Study",
+      "Cycles",
+      "Contrast"
+    ]
+  },
+  {
+    "id": "test-d-import",
+    "title": "Test d'import",
+    "category": "Lighting and Contrast",
+    "categorySlug": "lighting",
+    "year": "2023",
+    "engine": "Blender",
+    "image": "",
+    "compareImage": "",
+    "compareLabel": "",
+    "video": "assets/projects/animation0001-0200.mp4",
+    "model3d": null,
+    "summary": "Test d'import pour voir où va le test",
+    "description": "Le résumé long que l'on me demande de mettre",
+    "techNotes": "Les notes techniques sur le rendu et l'intégration du test.",
+    "tools": [
+      "Blender",
+      "Cycles"
+    ]
+  }
+]
