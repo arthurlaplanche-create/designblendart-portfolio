@@ -1,21 +1,61 @@
 ﻿/* ==========================================================================
-   DesignBlendArt / BlendArt — Moteur interactif
-   - Chargement dynamique depuis assets/projects/projects.json
-   - Transitions fluides entre sections, télémétrie discrète & cartes 3D
-   - Modale salle de projection / labo : Rendu/Vidéo, Slider Avant/Après & 3D .GLB
-   - Workflow horizontal + cube support évolutif selon les phases
+   DesignBlendArt / BlendArt — Moteur interactif complet
+- Chargement dynamique depuis assets/projects/projects.json
+- Domaines & Savoir-faire interactifs + Carte Phare asymétrique + Scanner Wireframe
+- Scène topographique vivante & persistante + Inertie de scroll (Lerp)
+- Ruban topographique continu + Rail de navigation rapide
+- Workflow horizontal & cube évolutif + Modale d'inspection (3D Studio, Nav, URL) & QR Code
    ========================================================================== */
 
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const FALLBACK_PROJECTS = [
+  {
+    id: "cute-low-poly-carrots",
+    title: "Cute Low Poly Carrots 🥕",
+    category: "stylized",
+    categoryLabel: "Low Poly & Stylized",
+    year: "2025",
+    engine: "Cycles X",
+    image: "assets/projects/cute-low-poly-carrots/CuteCarrot.png",
+    compareImage: "assets/projects/cute-low-poly-carrots/LowPolyCarrotWireframe.png",
+    compareLabel: "Wireframe / Topologie",
+    model: "",
+    video: "",
+    summary: "Une exploration ludique de la modélisation low-poly avec une touche kawaii adorable.",
+    description:
+      "Ces carottes 3D stylisées associent une géométrie minimaliste à des dégradés vibrants et un ombrage doux pour créer des assets charmants et prêts pour le jeu.",
+    techNotes:
+      "Glisse le curseur dans la modale pour comparer le rendu final et le maillage filaire.",
+    tools: ["Blender", "Cycles X", "Low Poly", "Game-Ready"]
+  },
+  {
+    id: "cute-low-poly-bananas",
+    title: "Cute Low Poly Bananas 🍌",
+    category: "stylized",
+    categoryLabel: "Low Poly & Stylized",
+    year: "2025",
+    engine: "Cycles X",
+    image: "assets/projects/cute-low-poly-bananas/CuteBanana.png",
+    compareImage: "assets/projects/cute-low-poly-bananas/CuteBananaWireframe.png",
+    compareLabel: "Wireframe / Topologie",
+    model: "",
+    video: "",
+    summary: "Étude low poly de trois bananes sur fond chaud avec comparateur Rendu final vs Wireframe.",
+    description:
+      "Collection stylisée de bananes en basses polygones aux dégradés doux, mettant en valeur les courbes organiques et le contraste entre rendu coloré et maillage filaire.",
+    techNotes:
+      "Glisse le curseur dans la modale pour comparer directement le rendu final et le réseau d'arêtes filaires.",
+    tools: ["Blender", "Cycles X", "Low Poly", "Wireframe"]
+  },
   {
     id: "scifi-animation",
     title: "SciFi Animation - Etude de Mouvement",
     category: "motion",
-    categoryLabel: "Motion and Sci-Fi",
+    categoryLabel: "Motion & Procedural",
     year: "2025",
     engine: "Blender / Cycles & Eevee",
     image: "",
@@ -23,18 +63,18 @@ const FALLBACK_PROJECTS = [
     compareLabel: "",
     model: "",
     video: "assets/projects/SciFi-Animation_Compress.mp4",
-    summary: "Animation 3D de science-fiction compressee pour apercu fluide dans le portfolio.",
+    summary: "Animation 3D de science-fiction compressée pour aperçu fluide dans le portfolio.",
     description:
-      "Essai d'animation et de mise en scene oriente science-fiction pour tester l'integration de sequences video dans la vitrine DesignBlendArt.",
+      "Essai d'animation et de mise en scène orienté science-fiction pour tester l'intégration de séquences vidéo dans la vitrine DesignBlendArt.",
     techNotes:
-      "Survole la carte pour lancer la boucle muette, ou clique pour ouvrir le lecteur complet dans la fenetre.",
+      "Survole la carte pour lancer la boucle muette, ou clique pour ouvrir le lecteur complet dans la fenêtre.",
     tools: ["Blender", "Animation", "MP4 Loop", "Sci-Fi"]
   },
   {
     id: "keyboard-render",
-    title: "Clavier Mecanique - Etude Produit",
+    title: "Clavier Mécanique - Étude Produit",
     category: "product",
-    categoryLabel: "Product Design and Viz",
+    categoryLabel: "Product & Brand Viz",
     year: "2025",
     engine: "Cycles X",
     image: "assets/projects/RenderKeyBoard.png",
@@ -42,72 +82,150 @@ const FALLBACK_PROJECTS = [
     compareLabel: "Wireframe",
     model: "",
     video: "",
-    summary: "Modelisation hard-surface et mise en lumiere studio d'un clavier sous Blender.",
+    summary: "Modélisation hard-surface et mise en lumière studio d'un clavier sous Blender.",
     description:
-      "Travail de precision sur les touches, le chassis, les chanfreins et la lecture des reflets en rendu produit.",
+      "Travail de précision sur les touches, le châssis, les chanfreins et la lecture des reflets en rendu produit.",
     techNotes:
-      "Eclairage dirige pour souligner les aretes et matieres contrastees entre touches mates et chassis.",
+      "Éclairage dirigé pour souligner les arêtes et matières contrastées entre touches mates et châssis.",
     tools: ["Blender 4.x", "Cycles", "Hard-Surface", "Studio Lighting"]
-  },
-  {
-    id: "strawberry-wireframe",
-    title: "Strawberry - Low Poly et Maillage Filaire",
-    category: "stylized",
-    categoryLabel: "LowPoly and Stylized",
-    year: "2025",
-    engine: "Cycles X",
-    image: "assets/projects/StrawBerry.png",
-    compareImage: "assets/projects/StrawBerryWireFrame.png",
-    compareLabel: "Wireframe / Topologie",
-    model: "assets/models/strawberry.glb",
-    video: "",
-    summary: "Fraise stylisee avec comparateur Rendu vs Wireframe et maquette 3D inspectable.",
-    description:
-      "Exploration stylisee mettant en evidence la proprete du maillage, la douceur des degrades et la lecture 3D en temps reel.",
-    techNotes:
-      "Utilise les onglets de la fenetre pour comparer le rendu filaire ou manipuler la maquette 3D (.glb).",
-    tools: ["Blender 4.x", "Low Poly", "Wireframe Pass", "GLB 3D"]
-  },
-  {
-    id: "lighting-contrast",
-    title: "Etude d'Eclairage - Ambiance Sombre vs Claire",
-    category: "lighting",
-    categoryLabel: "Lighting and Contrast",
-    year: "2025",
-    engine: "Cycles X",
-    image: "assets/projects/RenderDark.png",
-    compareImage: "assets/projects/RenderLight.png",
-    compareLabel: "Version Claire (RenderLight)",
-    model: "",
-    video: "",
-    summary: "Comparaison directe entre une ambiance sombre contrastee et un eclairage clair.",
-    description:
-      "Mise en regard de deux intentions lumineuses (RenderDark et RenderLight) pour analyser la perception des volumes et du relief.",
-    techNotes:
-      "Utilise le slider interactif pour basculer progressivement entre le rendu sombre et le rendu clair.",
-    tools: ["Blender 4.x", "Lighting Study", "Cycles", "Contrast"]
   }
 ];
 
+const DOMAIN_META = {
+  all: {
+    code: "00 · PANORAMA",
+    label: "Vue Globale",
+    skill: "Pipeline 3D Complet",
+    description:
+      "Ensemble des études DesignBlendArt : modélisation produit hard-surface, univers stylisés, boucles animées et recherche identitaire."
+  },
+  product: {
+    code: "01 · HARD-SURFACE",
+    label: "Product & Brand Viz",
+    skill: "Modélisation Précise & Studio Light",
+    description:
+      "Conception d'objets techniques et produits : chanfreins propres, matériaux contrastés et éclairage studio orienté lisibilité."
+  },
+  stylized: {
+    code: "02 · STYLIZED & TOPO",
+    label: "Low Poly & Stylized",
+    skill: "Topologie Légère & Shaders Doux",
+    description:
+      "Création d'assets stylisés et game-ready : contrôle strict du maillage filaire, dégradés maîtrisés et silhouettes expressives."
+  },
+  motion: {
+    code: "03 · MOTION & FX",
+    label: "Motion & Procedural",
+    skill: "Animation, Rythme & Geometry Nodes",
+    description:
+      "Mise en mouvement, caméras dynamiques et systèmes procéduraux optimisés pour des boucles visuelles fluides."
+  },
+  environment: {
+    code: "04 · ENVIRONMENTS",
+    label: "Environments & Sci-Fi",
+    skill: "Atmosphère, Volume & Composition",
+    description:
+      "Construction de scènes architecturales et ambiances science-fiction jouant sur la profondeur et la lumière volumétrique."
+  },
+  logos: {
+    code: "05 · IDENTITÉ 3D",
+    label: "Logo & Brand Studies",
+    skill: "Volumes Graphiques & Courbes",
+    description:
+      "Transposition d'identités graphiques en volumes 3D, exploration de courbes topographiques et finitions métalliques ou mates."
+  }
+};
+
 let PROJECTS = [...FALLBACK_PROJECTS];
 let dataSourceLabel = "FALLBACK";
+
+function normalizeTools(rawTools) {
+  if (Array.isArray(rawTools)) {
+    return rawTools.map((t) => String(t).trim()).filter(Boolean);
+  }
+  if (typeof rawTools === "string" && rawTools.trim()) {
+    return rawTools
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+  }
+  return ["Blender", "Cycles"];
+}
 
 function resolveProjectModel(project) {
   if (project && typeof project.model === "string" && project.model.trim()) {
     return project.model.trim();
   }
-  if (project && project.id === "strawberry-wireframe") {
-    return "assets/models/strawberry.glb";
+  if (project && typeof project.model3d === "string" && project.model3d.trim()) {
+    return project.model3d.trim();
   }
   return "";
 }
 
+function normalizeProject(raw, index = 0) {
+  const video = String(raw.video || raw.videoSrc || "").trim();
+  const image = String(raw.image || raw.renderImage || raw.thumbnail || "").trim();
+  const compareImage = String(raw.compareImage || raw.wireframeImage || "").trim();
+  const rawSlug = String(raw.categorySlug || raw.category || "projet")
+    .toLowerCase()
+    .trim();
+  const category = rawSlug.replace(/[^a-z0-9-]+/g, "-") || "projet";
+  const categoryLabel = String(raw.categoryLabel || raw.category || "Projet 3D").trim();
+
+  let compareLabel = String(raw.compareLabel || "Wireframe").trim();
+  if (compareLabel.includes("\\") || compareLabel.includes("/assets/")) {
+    compareLabel = "Wireframe / Topologie";
+  }
+
+  return {
+    id: String(raw.id || `projet-${index + 1}`),
+    title: String(raw.title || `Projet ${index + 1}`),
+    category,
+    categoryLabel,
+    year: String(raw.year || "2026"),
+    engine: String(raw.engine || "Blender"),
+    image,
+    compareImage,
+    compareLabel,
+    model: resolveProjectModel(raw),
+    video,
+    summary: String(raw.summary || ""),
+    description: String(raw.description || raw.summary || ""),
+    techNotes: String(raw.techNotes || ""),
+    tools: normalizeTools(raw.tools)
+  };
+}
+
+function getFilteredProjects() {
+  return currentFilter === "all"
+    ? PROJECTS
+    : PROJECTS.filter((project) => project.category === currentFilter);
+}
+
+function syncProjectQueryParam(projectId) {
+  try {
+    const url = new URL(window.location.href);
+    if (projectId) {
+      url.searchParams.set("projet", projectId);
+    } else {
+      url.searchParams.delete("projet");
+    }
+    window.history.replaceState({}, "", url.toString());
+  } catch {
+    // Ignore history API errors in restricted contexts
+  }
+}
+
 /* =========================================================================
-   A. FILTRES, TÉLÉMÉTRIE & GRILLE DE PROJETS
+   A. DOMAINES / SAVOIR-FAIRE, TÉLÉMÉTRIE & VITRINE ASYMÉTRIQUE
    ========================================================================= */
 const projectsGrid = document.getElementById("projectsGrid");
 const filterBar = document.getElementById("filterButtons");
 const telemetryPill = document.getElementById("telemetryPill");
+const activeDomainTag = document.getElementById("activeDomainTag");
+const activeDomainDesc = document.getElementById("activeDomainDesc");
+const activeDomainSkill = document.getElementById("activeDomainSkill");
+
 let currentFilter = "all";
 
 function updateTelemetry(visibleCount) {
@@ -120,31 +238,56 @@ function updateTelemetry(visibleCount) {
   telemetryPill.textContent = `SYS · ${dataSourceLabel} · ${modeText}`;
 }
 
+function updateActiveDomainBanner() {
+  const meta = DOMAIN_META[currentFilter] || {
+    code: currentFilter.toUpperCase(),
+    label: currentFilter,
+    skill: "Savoir-Faire 3D",
+    description: "Sélection de réalisations et études techniques dans cette discipline."
+  };
+
+  if (activeDomainTag) activeDomainTag.textContent = `${meta.code} · ${meta.label.toUpperCase()}`;
+  if (activeDomainDesc) activeDomainDesc.textContent = meta.description;
+  if (activeDomainSkill) activeDomainSkill.textContent = meta.skill.toUpperCase();
+}
+
 function getCategories() {
-  const base = [
-    { id: "all", label: `Tout (${String(PROJECTS.length).padStart(2, "0")})` },
-    { id: "motion", label: "Motion and Sci-Fi" },
-    { id: "product", label: "Product Design and Viz" },
-    { id: "stylized", label: "LowPoly and Stylized" },
-    { id: "lighting", label: "Lighting and Contrast" },
-    { id: "topo", label: "Topography and Curves" }
-  ];
+  const orderedIds = ["all", "product", "stylized", "motion", "environment", "logos"];
+  const counts = { all: PROJECTS.length };
 
-  const activeCategories = new Set(PROJECTS.map((p) => p.category));
-  const filteredBase = base.filter((c) => c.id === "all" || activeCategories.has(c.id));
-
-  const knownIds = new Set(filteredBase.map((c) => c.id));
   PROJECTS.forEach((p) => {
-    if (p.category && !knownIds.has(p.category)) {
-      knownIds.add(p.category);
-      filteredBase.push({
-        id: p.category,
-        label: p.categoryLabel || p.category
+    counts[p.category] = (counts[p.category] || 0) + 1;
+  });
+
+  const result = [];
+  orderedIds.forEach((id) => {
+    if (id === "all" || counts[id] > 0) {
+      const meta = DOMAIN_META[id];
+      result.push({
+        id,
+        code: meta ? meta.code : id.toUpperCase(),
+        label: meta ? meta.label : id,
+        skill: meta ? meta.skill : "Études & Rendus 3D",
+        count: counts[id] || 0
       });
     }
   });
 
-  return filteredBase;
+  const knownIds = new Set(result.map((c) => c.id));
+  PROJECTS.forEach((p) => {
+    if (p.category && !knownIds.has(p.category)) {
+      knownIds.add(p.category);
+      result.push({
+        id: p.category,
+        code: `DOM · ${p.category.toUpperCase()}`,
+        label: p.categoryLabel || p.category,
+        skill: "Modélisation & Rendu",
+        count: counts[p.category] || 1
+      });
+    }
+  });
+
+  return result;
 }
 
 function renderFilterButtons() {
@@ -157,22 +300,28 @@ function renderFilterButtons() {
       (cat) => `
       <button
         type="button"
-        class="filter-btn ${cat.id === currentFilter ? "is-active" : ""}"
+        class="domain-card-btn ${cat.id === currentFilter ? "is-active" : ""}"
         data-filter="${cat.id}"
       >
-        ${cat.label}
+        <div class="domain-card-top">
+          <span>${cat.code}</span>
+          <span class="domain-card-count">${String(cat.count).padStart(2, "0")}</span>
+        </div>
+        <span class="domain-card-title">${cat.label}</span>
+        <span class="domain-card-skill">${cat.skill}</span>
       </button>
     `
     )
     .join("");
 
-  filterBar.querySelectorAll(".filter-btn").forEach((btn) => {
+  filterBar.querySelectorAll(".domain-card-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const nextFilter = btn.dataset.filter;
       if (nextFilter === currentFilter) return;
 
       currentFilter = nextFilter;
       renderFilterButtons();
+      updateActiveDomainBanner();
 
       if (projectsGrid) {
         projectsGrid.classList.add("is-switching");
@@ -190,30 +339,39 @@ function renderFilterButtons() {
 function renderProjects() {
   if (!projectsGrid) return;
 
-  const filtered =
-    currentFilter === "all"
-      ? PROJECTS
-      : PROJECTS.filter((project) => project.category === currentFilter);
+  const filtered = getFilteredProjects();
 
   updateTelemetry(filtered.length);
+  updateActiveDomainBanner();
   projectsGrid.innerHTML = "";
   projectsGrid.classList.remove("has-hovered-card");
 
   filtered.forEach((project, index) => {
+    const isFeatured = index === 0;
     const card = document.createElement("article");
-    card.className = "project-card";
+    card.className = `project-card${isFeatured ? " is-featured" : ""}`;
     card.tabIndex = 0;
     card.setAttribute("role", "button");
     card.style.animationDelay = `${Math.min(index * 75, 450)}ms`;
 
     const hasVideo = Boolean(project.video);
-    const hasCompare = Boolean(project.compareImage);
+    const hasCompare = Boolean(project.compareImage && project.image && !hasVideo);
     const has3D = Boolean(resolveProjectModel(project));
 
     const posterAttr = project.image ? ` poster="${project.image}"` : "";
+    const videoSrc = project.video.includes("#") ? project.video : `${project.video}#t=0.1`;
     const mediaHtml = hasVideo
-      ? `<video src="${project.video}"${posterAttr} muted loop playsinline preload="metadata"></video>`
+      ? `<video src="${videoSrc}"${posterAttr} muted loop playsinline preload="metadata"></video>`
       : `<img src="${project.image}" alt="${project.title}" loading="lazy" />`;
+
+    const scannerHtml = hasCompare
+      ? `
+        <div class="wireframe-scanner-layer" aria-hidden="true">
+          <img src="${project.compareImage}" alt="" loading="lazy" />
+        </div>
+        <div class="wireframe-scanner-ring" aria-hidden="true"></div>
+      `
+      : "";
 
     const topRightBadge = hasVideo
       ? '<span class="card-badge-video">▶ VIDÉO</span>'
@@ -221,21 +379,35 @@ function renderProjects() {
         ? '<span class="card-badge-3d">◈ 3D .GLB</span>'
         : "";
 
+    const featuredBadge = isFeatured
+      ? '<span class="card-badge-featured">★ ÉTUDE PHARE</span>'
+      : "";
+
     const actionBadge = has3D
       ? "Inspecter + 3D ↗"
       : hasVideo
         ? "Lire la vidéo ↗"
         : hasCompare
-          ? "Slider Avant / Après ↗"
+          ? "Scanner Wireframe / Slider ↗"
           : "Inspecter le projet ↗";
 
     const footerRightLabel = has3D ? "3D + Rendu →" : "Ouvrir →";
 
+    const toolsPreviewHtml =
+      isFeatured && Array.isArray(project.tools) && project.tools.length > 0
+        ? `<div class="card-tools-row">${project.tools
+            .slice(0, 4)
+            .map((t) => `<span>${t}</span>`)
+            .join("")}</div>`
+        : "";
+
     card.innerHTML = `
-      <div class="card-media">
+      <div class="card-media${hasCompare ? " has-wireframe-scanner" : ""}">
         ${mediaHtml}
+        ${scannerHtml}
         <span class="card-badge-top">${project.categoryLabel}</span>
         ${topRightBadge}
+        ${featuredBadge}
         <span class="card-badge-hover">${actionBadge}</span>
       </div>
       <div class="card-body">
@@ -246,13 +418,14 @@ function renderProjects() {
           </div>
           <h3>${project.title}</h3>
           <p class="card-summary">${project.summary}</p>
+          ${toolsPreviewHtml}
         </div>
         <div class="card-footer">
           <span>${
             has3D
               ? "Maquette 3D incluse"
               : hasCompare
-                ? "Comparateur inclus"
+                ? "Scanner Wireframe actif"
                 : hasVideo
                   ? "Boucle vidéo"
                   : "Rendu HD"
@@ -261,6 +434,8 @@ function renderProjects() {
         </div>
       </div>
     `;
+
+    const mediaEl = card.querySelector(".card-media");
 
     card.addEventListener("mouseenter", () => {
       projectsGrid.classList.add("has-hovered-card");
@@ -274,12 +449,22 @@ function renderProjects() {
       card.style.setProperty("--mouse-x", `${relX}px`);
       card.style.setProperty("--mouse-y", `${relY}px`);
 
+      if (hasCompare && mediaEl) {
+        const mRect = mediaEl.getBoundingClientRect();
+        const scanX = Math.max(0, Math.min(mRect.width, event.clientX - mRect.left));
+        const scanY = Math.max(0, Math.min(mRect.height, event.clientY - mRect.top));
+        mediaEl.style.setProperty("--scan-x", `${scanX.toFixed(1)}px`);
+        mediaEl.style.setProperty("--scan-y", `${scanY.toFixed(1)}px`);
+      }
+
       const normX = relX / rect.width - 0.5;
       const normY = relY / rect.height - 0.5;
-      const rotateY = normX * 7;
-      const rotateX = -normY * 7;
+      const tiltStrength = isFeatured ? 3.5 : 6.5;
+      const rotateY = normX * tiltStrength;
+      const rotateX = -normY * tiltStrength;
+      const baseOffsetY = !isFeatured && index % 2 === 0 ? 14 : -4;
 
-      card.style.transform = `translateY(-5px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+      card.style.transform = `translateY(${baseOffsetY}px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
     });
 
     card.addEventListener("mouseleave", () => {
@@ -298,7 +483,7 @@ function renderProjects() {
       });
     }
 
-    const openAction = () => openProjectModal(project);
+    const openAction = () => openProjectModal(project, filtered);
     card.addEventListener("click", openAction);
     card.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
@@ -311,33 +496,60 @@ function renderProjects() {
   });
 }
 
+function tryOpenProjectFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const targetId = params.get("projet");
+    if (!targetId) return;
+    const match = PROJECTS.find((p) => p.id === targetId);
+    if (match) {
+      openProjectModal(match, PROJECTS);
+    }
+  } catch {
+    // Ignore URLSearchParams errors
+  }
+}
+
 async function initPortfolioData() {
   try {
     const response = await fetch("assets/projects/projects.json", { cache: "no-store" });
     if (response.ok) {
       const data = await response.json();
       if (Array.isArray(data) && data.length > 0) {
-        PROJECTS = data;
+        PROJECTS = data.filter((item) => item && item.title).map(normalizeProject);
         dataSourceLabel = "JSON LIVE";
+      } else {
+        PROJECTS = FALLBACK_PROJECTS.map(normalizeProject);
+        dataSourceLabel = "FALLBACK";
       }
+    } else {
+      PROJECTS = FALLBACK_PROJECTS.map(normalizeProject);
+      dataSourceLabel = "FALLBACK";
     }
   } catch {
+    PROJECTS = FALLBACK_PROJECTS.map(normalizeProject);
     dataSourceLabel = "FALLBACK";
   }
   renderFilterButtons();
   renderProjects();
+  tryOpenProjectFromUrl();
 }
 
 /* =========================================================================
-   B. MODALE SALLE DE PROJECTION / LABO + VISIONNEUSE 3D INTÉGRÉE
+   B. MODALE SALLE DE PROJECTION / LABO + VISIONNEUSE 3D STUDIO + NAV + URL
    ========================================================================= */
 const modal = document.getElementById("projectModal");
 const closeModalBtn = document.getElementById("closeModalBtn");
+const modalPrevBtn = document.getElementById("modalPrevBtn");
+const modalNextBtn = document.getElementById("modalNextBtn");
+const modalProjectCounter = document.getElementById("modalProjectCounter");
 const modalMediaSection = document.getElementById("modalMediaSection");
 const modalViewSwitcher = document.getElementById("modalViewSwitcher");
 
 let activeModalViewerCleanup = null;
 let resizeSliderHandler = null;
+let modalNavigationList = [];
+let modalCurrentIndex = -1;
 
 function destroyModalViewer() {
   if (typeof activeModalViewerCleanup === "function") {
@@ -348,6 +560,33 @@ function destroyModalViewer() {
     window.removeEventListener("resize", resizeSliderHandler);
     resizeSliderHandler = null;
   }
+}
+
+function updateModalNavigationControls() {
+  const total = modalNavigationList.length;
+  if (modalProjectCounter) {
+    if (total > 0 && modalCurrentIndex >= 0) {
+      const cur = String(modalCurrentIndex + 1).padStart(2, "0");
+      const tot = String(total).padStart(2, "0");
+      modalProjectCounter.textContent = `${cur} / ${tot}`;
+    } else {
+      modalProjectCounter.textContent = "01 / 01";
+    }
+  }
+  if (modalPrevBtn) {
+    modalPrevBtn.disabled = total <= 1 || modalCurrentIndex <= 0;
+  }
+  if (modalNextBtn) {
+    modalNextBtn.disabled = total <= 1 || modalCurrentIndex >= total - 1;
+  }
+}
+
+function stepProjectModal(delta) {
+  if (!modal || modal.classList.contains("hidden")) return;
+  if (!modalNavigationList.length) return;
+  const nextIdx = modalCurrentIndex + delta;
+  if (nextIdx < 0 || nextIdx >= modalNavigationList.length) return;
+  openProjectModal(modalNavigationList[nextIdx], modalNavigationList);
 }
 
 function renderMediaTabContent(project, tabKey) {
@@ -371,6 +610,19 @@ function renderMediaTabContent(project, tabKey) {
             <button type="button" class="modal-3d-btn" data-m3d-cam="lowangle">Vue rasante</button>
             <button type="button" class="modal-3d-btn" id="m3dResetBtn">Reset ↺</button>
           </div>
+          <div class="modal-3d-group" role="group" aria-label="Exposition studio">
+            <label for="m3dExposureInput" class="modal-3d-label">Expo</label>
+            <input
+              id="m3dExposureInput"
+              class="modal-3d-exposure-input"
+              type="range"
+              min="0.6"
+              max="1.8"
+              step="0.05"
+              value="1.15"
+            />
+            <span id="m3dExposureValue" class="modal-3d-label">1.15</span>
+          </div>
         </div>
         <div id="modal3dStage" class="modal-3d-stage">
           <canvas id="modal3dCanvas"></canvas>
@@ -385,16 +637,17 @@ function renderMediaTabContent(project, tabKey) {
     return;
   }
 
-  if (tabKey === "compare" && project.compareImage) {
+  if (tabKey === "compare" && project.compareImage && project.image) {
+    const secondLabel = project.compareLabel || "Comparaison";
     modalMediaSection.innerHTML = `
       <div>
         <div class="compare-bar">
-          <span>Glissez le curseur : <strong style="color:#fff">Rendu Principal</strong> vs <strong style="color:#38bdf8">${project.compareLabel}</strong></span>
+          <span>Glissez le curseur : <strong style="color:#fff">Rendu Principal</strong> vs <strong style="color:#38bdf8">${secondLabel}</strong></span>
           <span id="comparePercent">50%</span>
         </div>
         <div id="compareStage" class="compare-stage">
-          <img src="${project.compareImage}" alt="${project.title} — ${project.compareLabel}" class="compare-base-img" />
-          <span class="compare-tag right">${project.compareLabel.toUpperCase()}</span>
+          <img src="${project.compareImage}" alt="${project.title} — ${secondLabel}" class="compare-base-img" />
+          <span class="compare-tag right">${secondLabel.toUpperCase()}</span>
 
           <div id="compareOverlay" class="compare-overlay" style="width: 50%;">
             <img id="compareFrontImg" src="${project.image}" alt="${project.title}" />
@@ -408,6 +661,25 @@ function renderMediaTabContent(project, tabKey) {
       </div>
     `;
     initCompareSlider();
+    return;
+  }
+
+  if (tabKey === "video" && project.video) {
+    const posterAttr = project.image ? ` poster="${project.image}"` : "";
+    modalMediaSection.innerHTML = `
+      <div class="modal-single-media">
+        <video src="${project.video}"${posterAttr} controls autoplay loop playsinline></video>
+      </div>
+    `;
+    return;
+  }
+
+  if (tabKey === "image" && project.image) {
+    modalMediaSection.innerHTML = `
+      <div class="modal-single-media">
+        <img src="${project.image}" alt="${project.title}" />
+      </div>
+    `;
     return;
   }
 
@@ -428,7 +700,18 @@ function renderMediaTabContent(project, tabKey) {
   `;
 }
 
-function openProjectModal(project) {
+function openProjectModal(project, listContext = null) {
+  if (!modal || !project) return;
+
+  const sourceList = Array.isArray(listContext) && listContext.length > 0
+    ? listContext
+    : getFilteredProjects();
+  modalNavigationList = sourceList;
+  const foundIndex = modalNavigationList.findIndex((item) => item.id === project.id);
+  modalCurrentIndex = foundIndex >= 0 ? foundIndex : 0;
+  updateModalNavigationControls();
+  syncProjectQueryParam(project.id);
+
   document.getElementById("modalCategory").textContent = project.categoryLabel;
   document.getElementById("modalTitle").textContent = project.title;
   document.getElementById("modalDescription").textContent = project.description;
@@ -437,23 +720,25 @@ function openProjectModal(project) {
   document.getElementById("modalCatDetail").textContent = project.categoryLabel;
   document.getElementById("modalYear").textContent = project.year;
 
-  document.getElementById("modalTools").innerHTML = project.tools
+  document.getElementById("modalTools").innerHTML = normalizeTools(project.tools)
     .map((tool) => `<span>${tool}</span>`)
     .join("");
 
-  const hasCompare = Boolean(project.compareImage) && !project.video;
+  const hasVideo = Boolean(project.video);
+  const hasImage = Boolean(project.image);
+  const hasCompare = Boolean(project.compareImage && project.image);
   const has3D = Boolean(resolveProjectModel(project));
 
   const tabs = [];
-  if (project.video) {
-    tabs.push({ key: "media", label: "▶ Vidéo" });
-  } else if (hasCompare) {
-    tabs.push({ key: "compare", label: "↔ Comparateur" });
-    tabs.push({ key: "media", label: "Rendu seul" });
-  } else if (project.image) {
-    tabs.push({ key: "media", label: "Rendu HD" });
+  if (hasVideo) {
+    tabs.push({ key: "video", label: "▶ Vidéo" });
   }
-
+  if (hasCompare) {
+    tabs.push({ key: "compare", label: "↔ Comparateur" });
+  }
+  if (hasImage) {
+    tabs.push({ key: "image", label: "Rendu HD" });
+  }
   if (has3D) {
     tabs.push({ key: "3d", label: "◈ Vue 3D (.GLB)" });
   }
@@ -484,11 +769,13 @@ function openProjectModal(project) {
     }
   }
 
-  const defaultTab = tabs.length > 0 ? tabs[0].key : "media";
-  renderMediaTabContent(project, defaultTab);
-
   modal.classList.remove("hidden");
   document.body.style.overflow = "hidden";
+
+  const defaultTab = tabs.length > 0 ? tabs[0].key : "image";
+  requestAnimationFrame(() => {
+    renderMediaTabContent(project, defaultTab);
+  });
 }
 
 function initCompareSlider() {
@@ -501,15 +788,25 @@ function initCompareSlider() {
   if (!stage || !overlay || !frontImg || !handle) return;
 
   const syncFrontImageWidth = () => {
-    frontImg.style.width = `${stage.offsetWidth}px`;
-    frontImg.style.height = `${stage.offsetHeight}px`;
+    const w = stage.clientWidth || stage.offsetWidth;
+    const h = stage.clientHeight || stage.offsetHeight;
+    if (w > 0 && h > 0) {
+      frontImg.style.width = `${w}px`;
+      frontImg.style.height = `${h}px`;
+      frontImg.style.maxWidth = "none";
+      frontImg.style.objectFit = "cover";
+    }
   };
   syncFrontImageWidth();
+  requestAnimationFrame(syncFrontImageWidth);
+  frontImg.addEventListener("load", syncFrontImageWidth);
+
   resizeSliderHandler = syncFrontImageWidth;
   window.addEventListener("resize", resizeSliderHandler);
 
   const setSliderPosition = (clientX) => {
     const rect = stage.getBoundingClientRect();
+    if (!rect.width) return;
     const rawPct = ((clientX - rect.left) / rect.width) * 100;
     const clamped = Math.max(4, Math.min(96, rawPct));
     overlay.style.width = `${clamped}%`;
@@ -531,12 +828,16 @@ function initCompareSlider() {
 
   stage.addEventListener(
     "touchstart",
-    (e) => setSliderPosition(e.touches[0].clientX),
+    (e) => {
+      if (e.touches && e.touches[0]) setSliderPosition(e.touches[0].clientX);
+    },
     { passive: true }
   );
   stage.addEventListener(
     "touchmove",
-    (e) => setSliderPosition(e.touches[0].clientX),
+    (e) => {
+      if (e.touches && e.touches[0]) setSliderPosition(e.touches[0].clientX);
+    },
     { passive: true }
   );
 }
@@ -549,6 +850,8 @@ function mountModalThreeViewer(modelUrl) {
   const statusEl = document.getElementById("modal3dStatus");
   const modeBadge = document.getElementById("modal3dModeBadge");
   const resetBtn = document.getElementById("m3dResetBtn");
+  const exposureInput = document.getElementById("m3dExposureInput");
+  const exposureValue = document.getElementById("m3dExposureValue");
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(
@@ -563,7 +866,14 @@ function mountModalThreeViewer(modelUrl) {
   renderer.setSize(stage.clientWidth, stage.clientHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.15;
+
+  // Environnement studio réfléchissant (RoomEnvironment + PMREM) pour matériaux PBR Blender
+  const pmremGenerator = new THREE.PMREMGenerator(renderer);
+  const roomEnv = new RoomEnvironment();
+  const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
+  scene.environment = envTarget.texture;
+  scene.environmentIntensity = 0.72;
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -571,13 +881,14 @@ function mountModalThreeViewer(modelUrl) {
   controls.autoRotate = true;
   controls.autoRotateSpeed = 1.0;
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+  const hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x1a1822, 0.95);
+  scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff3e0, 2.25);
+  const keyLight = new THREE.DirectionalLight(0xfff3e0, 2.35);
   keyLight.position.set(4, 6, 4);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.2);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.35);
   rimLight.position.set(-4, 2, -4);
   scene.add(rimLight);
 
@@ -606,11 +917,11 @@ function mountModalThreeViewer(modelUrl) {
     currentMode = mode;
     if (modeBadge) {
       const labels = {
-        shaded: "MODE : RENDU",
+        shaded: "MODE : RENDU STUDIO",
         wireframe: "MODE : FILAIRE",
         xray: "MODE : RAYONS X"
       };
-      modeBadge.textContent = labels[mode] || "MODE : RENDU";
+      modeBadge.textContent = labels[mode] || "MODE : RENDU STUDIO";
     }
 
     disposeTempMaterials();
@@ -719,8 +1030,21 @@ function mountModalThreeViewer(modelUrl) {
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
       camBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.m3dCam === "overview"));
+      renderer.toneMappingExposure = 1.15;
+      if (exposureInput) exposureInput.value = "1.15";
+      if (exposureValue) exposureValue.textContent = "1.15";
       desiredTarget = defaultTarget.clone();
       desiredCamPos = defaultCamPos.clone();
+    });
+  }
+
+  if (exposureInput) {
+    exposureInput.addEventListener("input", () => {
+      const val = parseFloat(exposureInput.value);
+      if (!Number.isNaN(val)) {
+        renderer.toneMappingExposure = val;
+        if (exposureValue) exposureValue.textContent = val.toFixed(2);
+      }
     });
   }
 
@@ -765,6 +1089,9 @@ function mountModalThreeViewer(modelUrl) {
     if (rafId) cancelAnimationFrame(rafId);
     window.removeEventListener("resize", onResize);
     disposeTempMaterials();
+    envTarget.dispose();
+    roomEnv.dispose();
+    pmremGenerator.dispose();
     controls.dispose();
     renderer.dispose();
   };
@@ -772,12 +1099,21 @@ function mountModalThreeViewer(modelUrl) {
 
 function closeProjectModal() {
   destroyModalViewer();
+  modalNavigationList = [];
+  modalCurrentIndex = -1;
+  syncProjectQueryParam(null);
   modal.classList.add("hidden");
   modalMediaSection.innerHTML = "";
   if (modalViewSwitcher) modalViewSwitcher.innerHTML = "";
   document.body.style.overflow = "";
 }
 
+if (modalPrevBtn) {
+  modalPrevBtn.addEventListener("click", () => stepProjectModal(-1));
+}
+if (modalNextBtn) {
+  modalNextBtn.addEventListener("click", () => stepProjectModal(1));
+}
 if (closeModalBtn) closeModalBtn.addEventListener("click", closeProjectModal);
 if (modal) {
   modal.addEventListener("click", (event) => {
@@ -785,22 +1121,75 @@ if (modal) {
   });
 }
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && modal && !modal.classList.contains("hidden")) {
+  if (!modal || modal.classList.contains("hidden")) return;
+  const tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : "";
+  if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+  if (event.key === "Escape") {
     closeProjectModal();
+  } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    stepProjectModal(-1);
+  } else if (event.key === "ArrowRight") {
+    event.preventDefault();
+    stepProjectModal(1);
   }
 });
 
 /* =========================================================================
-   C. HERO CANVAS 3D : MAILLAGE FILAIRE + COURBES TOPOGRAPHIQUES INTERACTIVES
+   C. SCÈNE TOPOGRAPHIQUE VIVANTE + INERTIE DE SCROLL (LERP CONTINU)
+   Le fond respire en continu et prend le dessus dans les zones de transition
    ========================================================================= */
-const heroCanvas = document.getElementById("heroCanvas");
-if (heroCanvas) {
-  const ctx = heroCanvas.getContext("2d");
+const ambientCanvas = document.getElementById("ambientTopoCanvas");
+const navbar = document.getElementById("navbar");
+const heroSection = document.getElementById("top");
+const heroContent = document.querySelector(".hero-content");
+const laserSlash = document.querySelector(".ambient-laser-slash");
+const navLinks = Array.from(document.querySelectorAll('.site-nav a[href^="#"]'));
+const railDots = Array.from(document.querySelectorAll(".topo-section-rail .rail-dot"));
+
+const allTrackedIds = ["#top", ...navLinks.map((link) => link.getAttribute("href"))];
+const trackedSections = Array.from(new Set(allTrackedIds))
+  .map((selector) => document.querySelector(selector))
+  .filter(Boolean);
+
+const topoCurves = [
+  { el: document.getElementById("topoPath1"), speedY: -0.11, shiftX: 48, skew: 2.1 },
+  { el: document.getElementById("topoPath2"), speedY: -0.085, shiftX: -40, skew: -1.6 },
+  { el: document.getElementById("topoPath3"), speedY: -0.065, shiftX: 52, skew: 1.5 },
+  { el: document.getElementById("topoPath4"), speedY: -0.125, shiftX: -36, skew: -2.2 },
+  { el: document.getElementById("topoPath5"), speedY: -0.08, shiftX: 34, skew: 1.8 }
+].filter((item) => Boolean(item.el));
+
+let progressBar = null;
+if (navbar) {
+  progressBar = document.createElement("div");
+  progressBar.className = "scroll-progress-bar";
+  navbar.prepend(progressBar);
+}
+
+const scrollState = {
+  targetY: window.scrollY || 0,
+  smoothY: window.scrollY || 0,
+  velocity: 0
+};
+
+window.addEventListener(
+  "scroll",
+  () => {
+    scrollState.targetY = window.scrollY || 0;
+  },
+  { passive: true }
+);
+
+function startLivingTopoEngine() {
+  const ctx = ambientCanvas ? ambientCanvas.getContext("2d") : null;
   const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
 
   const resizeCanvas = () => {
-    heroCanvas.width = heroCanvas.offsetWidth;
-    heroCanvas.height = heroCanvas.offsetHeight;
+    if (!ambientCanvas) return;
+    ambientCanvas.width = window.innerWidth;
+    ambientCanvas.height = window.innerHeight;
   };
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
@@ -829,77 +1218,183 @@ if (heroCanvas) {
   }
 
   let time = 0;
-  function animateHero() {
-    const w = heroCanvas.width;
-    const h = heroCanvas.height;
-    ctx.clearRect(0, 0, w, h);
+  let lastActiveId = "";
 
-    mouse.x += (mouse.targetX - mouse.x) * 0.05;
-    mouse.y += (mouse.targetY - mouse.y) * 0.05;
-    time += 0.012;
+  function frame() {
+    const prevSmooth = scrollState.smoothY;
+    scrollState.smoothY += (scrollState.targetY - scrollState.smoothY) * 0.085;
+    if (Math.abs(scrollState.targetY - scrollState.smoothY) < 0.05) {
+      scrollState.smoothY = scrollState.targetY;
+    }
+    scrollState.velocity = scrollState.smoothY - prevSmooth;
 
-    const linesCount = 6;
-    for (let l = 0; l < linesCount; l++) {
-      ctx.beginPath();
-      const baseY = h * (0.28 + l * 0.11);
-      for (let x = 0; x <= w; x += 28) {
-        const wave =
-          Math.sin(x * 0.0045 + time + l * 0.85) * 26 +
-          Math.cos(x * 0.002 - time * 0.7) * 14 +
-          mouse.y * 28;
-        const y = baseY + wave;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle =
-        l === 2
-          ? "rgba(249, 115, 22, 0.22)"
-          : "rgba(255, 255, 255, 0.065)";
-      ctx.lineWidth = l === 2 ? 1.4 : 1;
-      ctx.stroke();
+    const sy = scrollState.smoothY;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, sy / maxScroll));
+
+    let boundaryEnergy = 0;
+    const viewCenter = sy + window.innerHeight * 0.5;
+    trackedSections.forEach((sec) => {
+      const distToTop = Math.abs(viewCenter - sec.offsetTop);
+      const proximity = Math.max(0, 1 - distToTop / (window.innerHeight * 0.55));
+      boundaryEnergy = Math.max(boundaryEnergy, proximity);
+    });
+    const velocityBoost = Math.min(1, Math.abs(scrollState.velocity) * 0.035);
+    const livingPresence = Math.min(1.45, 0.65 + boundaryEnergy * 0.55 + velocityBoost * 0.35);
+
+    if (navbar) {
+      navbar.classList.toggle("is-scrolled", sy > 30);
     }
 
-    const rotY = time * 0.35 + mouse.x * 0.7;
-    const rotX = 0.35 + mouse.y * 0.5;
-    const cx = w > 900 ? w * 0.76 : w * 0.5;
-    const cy = h * 0.5;
-    const scale = Math.min(w, h) * (w > 900 ? 0.19 : 0.14);
+    if (progressBar) {
+      progressBar.style.width = `${(ratio * 100).toFixed(1)}%`;
+    }
 
-    const projected = vertices.map(([vx, vy, vz]) => {
-      const x1 = vx * Math.cos(rotY) - vz * Math.sin(rotY);
-      const z1 = vx * Math.sin(rotY) + vz * Math.cos(rotY);
-      const y2 = vy * Math.cos(rotX) - z1 * Math.sin(rotX);
-      const z2 = vy * Math.sin(rotX) + z1 * Math.cos(rotX);
-      const fov = 4.2 / (4.2 + z2);
-      return {
-        x: cx + x1 * scale * fov,
-        y: cy + y2 * scale * fov
-      };
+    topoCurves.forEach((curve, idx) => {
+      const ty = (sy * curve.speedY) % 360;
+      const tx = Math.sin(ratio * Math.PI * 2 + idx) * curve.shiftX;
+      const rot = Math.sin(ratio * Math.PI * 1.5 + idx * 0.6) * curve.skew;
+      curve.el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+      curve.el.style.opacity = String(Math.min(1, 0.55 + boundaryEnergy * 0.45));
     });
 
-    edges.forEach(([i, j]) => {
-      ctx.beginPath();
-      ctx.moveTo(projected[i].x, projected[i].y);
-      ctx.lineTo(projected[j].x, projected[j].y);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
+    if (laserSlash) {
+      const slashShift = Math.sin(ratio * Math.PI) * 35;
+      laserSlash.style.transform = `translateX(${slashShift.toFixed(1)}px) rotate(${(15 - ratio * 6).toFixed(2)}deg)`;
+      laserSlash.style.opacity = String((0.28 + boundaryEnergy * 0.28).toFixed(2));
+    }
+
+    if (heroSection && heroContent) {
+      const heroH = Math.max(1, heroSection.offsetHeight);
+      if (sy < heroH * 1.2) {
+        const heroRatio = Math.min(1, sy / heroH);
+        heroContent.style.transform = `translate3d(0, ${(sy * 0.16).toFixed(1)}px, 0)`;
+        heroContent.style.opacity = String(Math.max(0.08, 1 - heroRatio * 1.12));
+      }
+    }
+
+    const probeY = sy + window.innerHeight * 0.38;
+    let activeId = "#top";
+    trackedSections.forEach((sec) => {
+      if (probeY >= sec.offsetTop) {
+        activeId = `#${sec.id}`;
+      }
     });
 
-    projected.forEach((pt, index) => {
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, index % 3 === 0 ? 3 : 2, 0, Math.PI * 2);
-      ctx.fillStyle =
-        index % 3 === 0
-          ? "rgba(249, 115, 22, 0.9)"
-          : "rgba(255, 255, 255, 0.45)";
-      ctx.fill();
-    });
+    if (activeId !== lastActiveId) {
+      lastActiveId = activeId;
+      navLinks.forEach((link) => {
+        link.classList.toggle("is-active", link.getAttribute("href") === activeId);
+      });
+      railDots.forEach((dot) => {
+        dot.classList.toggle("is-active", dot.getAttribute("href") === activeId);
+      });
+    }
 
-    requestAnimationFrame(animateHero);
+    if (ctx && ambientCanvas) {
+      const w = ambientCanvas.width;
+      const h = ambientCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      mouse.x += (mouse.targetX - mouse.x) * 0.05;
+      mouse.y += (mouse.targetY - mouse.y) * 0.05;
+      time += 0.0095 + velocityBoost * 0.008;
+
+      const glowX = w * (0.72 - ratio * 0.42) + mouse.x * 45;
+      const glowY = h * (0.38 + Math.sin(ratio * Math.PI) * 0.25) + mouse.y * 35;
+      const bgAura = ctx.createRadialGradient(glowX, glowY, 20, glowX, glowY, Math.max(w, h) * 0.55);
+      bgAura.addColorStop(0, `rgba(249, 115, 22, ${(0.075 * livingPresence).toFixed(3)})`);
+      bgAura.addColorStop(0.5, `rgba(56, 189, 248, ${(0.035 * livingPresence).toFixed(3)})`);
+      bgAura.addColorStop(1, "rgba(9, 9, 11, 0)");
+      ctx.fillStyle = bgAura;
+      ctx.fillRect(0, 0, w, h);
+
+      const linesCount = 12;
+      const scrollPhase = sy * 0.0032;
+
+      for (let l = 0; l < linesCount; l++) {
+        ctx.beginPath();
+        const normL = l / (linesCount - 1);
+        const baseY = h * (0.08 + normL * 0.84);
+        const isOrangeCrest = l === 3 || l === 8;
+        const isSkyStream = l === 5 || l === 10;
+
+        const ampPrimary = (22 + boundaryEnergy * 24) * (isOrangeCrest ? 1.25 : 0.9);
+        const ampSecondary = 12 + boundaryEnergy * 14;
+
+        for (let x = 0; x <= w; x += 24) {
+          const smoothFlow =
+            Math.sin(x * 0.0038 + time + scrollPhase + l * 0.72) * ampPrimary +
+            Math.cos(x * 0.002 - time * 0.6 - scrollPhase * 0.7 + l * 0.4) * ampSecondary;
+
+          const ridgeHarmonic =
+            isOrangeCrest || isSkyStream
+              ? Math.sin(x * 0.0095 - time * 1.05 + scrollPhase * 1.4 + l) * (7 + boundaryEnergy * 8)
+              : 0;
+
+          const y = baseY + smoothFlow + ridgeHarmonic + mouse.y * (14 + l * 2.2);
+
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        if (isOrangeCrest) {
+          ctx.strokeStyle = `rgba(249, 115, 22, ${(0.18 * livingPresence).toFixed(3)})`;
+          ctx.lineWidth = 1.65;
+        } else if (isSkyStream) {
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(0.14 * livingPresence).toFixed(3)})`;
+          ctx.lineWidth = 1.25;
+        } else {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.036 * livingPresence).toFixed(3)})`;
+          ctx.lineWidth = 0.8;
+        }
+        ctx.stroke();
+      }
+
+      const rotY = time * 0.3 + ratio * Math.PI * 2.2 + mouse.x * 0.65;
+      const rotX = 0.35 + ratio * 1.4 + mouse.y * 0.45;
+      const cx = w > 900 ? w * (0.78 - Math.sin(ratio * Math.PI) * 0.56) : w * 0.5;
+      const cy = h * (0.48 + Math.cos(ratio * Math.PI * 1.5) * 0.14);
+      const baseScale = Math.min(w, h) * (w > 900 ? 0.18 : 0.13);
+      const scale = baseScale * (0.78 + boundaryEnergy * 0.28);
+
+      const projected = vertices.map(([vx, vy, vz]) => {
+        const x1 = vx * Math.cos(rotY) - vz * Math.sin(rotY);
+        const z1 = vx * Math.sin(rotY) + vz * Math.cos(rotY);
+        const y2 = vy * Math.cos(rotX) - z1 * Math.sin(rotX);
+        const z2 = vy * Math.sin(rotX) + z1 * Math.cos(rotX);
+        const fov = 4.2 / (4.2 + z2);
+        return {
+          x: cx + x1 * scale * fov,
+          y: cy + y2 * scale * fov
+        };
+      });
+
+      const polyAlpha = Math.max(0.05, 0.14 - ratio * 0.05 + boundaryEnergy * 0.08);
+      edges.forEach(([i, j]) => {
+        ctx.beginPath();
+        ctx.moveTo(projected[i].x, projected[i].y);
+        ctx.lineTo(projected[j].x, projected[j].y);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${polyAlpha.toFixed(3)})`;
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+      });
+
+      projected.forEach((pt, index) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, index % 3 === 0 ? 2.8 : 1.7, 0, Math.PI * 2);
+        ctx.fillStyle =
+          index % 3 === 0
+            ? `rgba(249, 115, 22, ${(0.55 + boundaryEnergy * 0.35).toFixed(3)})`
+            : `rgba(56, 189, 248, ${(0.28 + boundaryEnergy * 0.25).toFixed(3)})`;
+        ctx.fill();
+      });
+    }
+
+    requestAnimationFrame(frame);
   }
 
-  animateHero();
+  requestAnimationFrame(frame);
 }
 
 /* =========================================================================
@@ -971,61 +1466,8 @@ if (qrSelect && qrLabel) {
 }
 
 /* =========================================================================
-   E. TRANSITIONS INTER-SECTIONS, PARALLAXE HERO & NAVIGATION ACTIVE
+   E. MENU MOBILE, COPIE EMAIL & OBSERVATEURS D'APPARITION
    ========================================================================= */
-const navbar = document.getElementById("navbar");
-const heroSection = document.getElementById("top");
-const heroContent = document.querySelector(".hero-content");
-const navLinks = Array.from(document.querySelectorAll('.site-nav a[href^="#"]'));
-const trackedSections = navLinks
-  .map((link) => document.querySelector(link.getAttribute("href")))
-  .filter(Boolean);
-
-let progressBar = null;
-if (navbar) {
-  progressBar = document.createElement("div");
-  progressBar.className = "scroll-progress-bar";
-  navbar.prepend(progressBar);
-}
-
-function handleScrollEffects() {
-  const scrollY = window.scrollY;
-
-  if (navbar) {
-    navbar.classList.toggle("is-scrolled", scrollY > 30);
-  }
-
-  if (progressBar) {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = maxScroll > 0 ? Math.min(100, (scrollY / maxScroll) * 100) : 0;
-    progressBar.style.width = `${pct.toFixed(1)}%`;
-  }
-
-  if (heroSection && heroContent && scrollY < heroSection.offsetHeight) {
-    const ratio = scrollY / heroSection.offsetHeight;
-    heroContent.style.transform = `translateY(${(scrollY * 0.22).toFixed(1)}px)`;
-    heroContent.style.opacity = String(Math.max(0.15, 1 - ratio * 1.15));
-    if (heroCanvas) {
-      heroCanvas.style.transform = `translateY(${(scrollY * 0.12).toFixed(1)}px)`;
-    }
-  }
-
-  const probeY = scrollY + window.innerHeight * 0.35;
-  let activeId = "";
-  trackedSections.forEach((sec) => {
-    if (probeY >= sec.offsetTop) {
-      activeId = `#${sec.id}`;
-    }
-  });
-
-  navLinks.forEach((link) => {
-    link.classList.toggle("is-active", link.getAttribute("href") === activeId);
-  });
-}
-
-window.addEventListener("scroll", handleScrollEffects, { passive: true });
-handleScrollEffects();
-
 const mobileMenuBtn = document.getElementById("mobileMenuBtn");
 const mobileMenu = document.getElementById("mobileMenu");
 if (mobileMenuBtn && mobileMenu) {
@@ -1071,21 +1513,9 @@ const revealObserver = new IntersectionObserver(
       }
     });
   },
-  { threshold: 0.12 }
+  { threshold: 0.1 }
 );
 document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
-
-const sectionObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("section-in-view");
-      }
-    });
-  },
-  { threshold: 0.15 }
-);
-document.querySelectorAll(".section").forEach((sec) => sectionObserver.observe(sec));
 
 /* =========================================================================
    G. WORKFLOW HORIZONTAL & CUBE SUPPORT ÉVOLUTIF
@@ -1119,13 +1549,13 @@ function startCubeEvolutionCanvas(canvas, getPhaseIndex) {
   if (!ctx) return;
 
   let width = 440;
-  let height = 280;
+  let height = 260;
   let dpr = 1;
 
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = Math.max(200, canvas.clientWidth || canvas.width || 440);
-    height = Math.max(160, canvas.clientHeight || canvas.height || 280);
+    height = Math.max(160, canvas.clientHeight || canvas.height || 260);
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1431,5 +1861,6 @@ function initWorkflowCubeEvolution() {
 }
 
 // Initialisation
+startLivingTopoEngine();
 initPortfolioData();
 initWorkflowCubeEvolution();

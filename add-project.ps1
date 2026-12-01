@@ -1,5 +1,6 @@
 # ==============================================================================
-# DesignBlendArt / BlendArt - Assistant simplifie de gestion des projets
+# DesignBlendArt / BlendArt - Gestionnaire de projets (dossiers individuels)
+# Usage : powershell -ExecutionPolicy Bypass -File "C:\Users\arthu\01_Perso\01_Appli\01_Blender\designblendart-site\add-project.ps1"
 # ==============================================================================
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -8,7 +9,7 @@ $rootDir     = $PSScriptRoot
 $projectsDir = Join-Path $rootDir "assets\projects"
 $jsonPath    = Join-Path $projectsDir "projects.json"
 
-if (-not (Test-Path $projectsDir)) {
+if (-not (Test-Path -LiteralPath $projectsDir)) {
     New-Item -ItemType Directory -Path $projectsDir -Force | Out-Null
 }
 
@@ -24,6 +25,15 @@ function Get-Slug([string]$text) {
     return $slug
 }
 
+function Ensure-ProjectFolder([string]$slug) {
+    $targetDir = Join-Path $projectsDir $slug
+    if (-not (Test-Path -LiteralPath $targetDir)) {
+        New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
+        Write-Host "[DOSSIER] Cree : assets\projects\$slug" -ForegroundColor Cyan
+    }
+    return $targetDir
+}
+
 function Save-ProjectsJson([array]$list) {
     $cleanList = @($list | Where-Object { $_ -ne $null -and -not [string]::IsNullOrWhiteSpace($_.title) })
     $jsonText  = ConvertTo-Json -InputObject @($cleanList) -Depth 5
@@ -32,81 +42,18 @@ function Save-ProjectsJson([array]$list) {
 }
 
 function Load-ProjectsJson {
-    if (-not (Test-Path $jsonPath)) {
-        $defaults = @(
-            [PSCustomObject]@{
-                id            = "scifi-animation"
-                title         = "SciFi Animation - Etude de Mouvement"
-                category      = "motion"
-                categoryLabel = "Motion and Sci-Fi"
-                year          = "2026"
-                engine        = "Blender / Cycles and Eevee"
-                image         = ""
-                compareImage  = ""
-                compareLabel  = ""
-                video         = "assets/projects/SciFi-Animation_Compress.mp4"
-                summary       = "Animation 3D de science-fiction compressee pour apercu fluide dans le portfolio."
-                description   = "Essai d'animation et de mise en scene oriente science-fiction pour tester l'integration de sequences video dans la vitrine DesignBlendArt."
-                techNotes     = "Survole la carte pour lancer la boucle muette, ou clique pour ouvrir le lecteur complet dans la fenetre."
-                tools         = @("Blender", "Animation", "MP4 Loop", "Sci-Fi")
-            },
-            [PSCustomObject]@{
-                id            = "keyboard-render"
-                title         = "Clavier Mecanique - Etude Produit"
-                category      = "product"
-                categoryLabel = "Product Design and Viz"
-                year          = "2026"
-                engine        = "Cycles X"
-                image         = "assets/projects/RenderKeyBoard.png"
-                compareImage  = ""
-                compareLabel  = "Wireframe"
-                video         = ""
-                summary       = "Modelisation hard-surface et mise en lumiere studio d'un clavier sous Blender."
-                description   = "Travail de precision sur les touches, le chassis, les chanfreins et la lecture des reflets en rendu produit."
-                techNotes     = "Eclairage dirige pour souligner les aretes et matieres contrastees entre touches mates et chassis."
-                tools         = @("Blender 4.x", "Cycles", "Hard-Surface", "Studio Lighting")
-            },
-            [PSCustomObject]@{
-                id            = "strawberry-wireframe"
-                title         = "Strawberry - Low Poly et Maillage Filaire"
-                category      = "stylized"
-                categoryLabel = "LowPoly and Stylized"
-                year          = "2026"
-                engine        = "Cycles X"
-                image         = "assets/projects/StrawBerry.png"
-                compareImage  = "assets/projects/StrawBerryWireFrame.png"
-                compareLabel  = "Wireframe / Topologie"
-                video         = ""
-                summary       = "Fraise stylisee en basses polygones avec comparateur interactif Rendu vs Wireframe."
-                description   = "Exploration stylisee mettant en evidence la proprete du maillage et la douceur des degrades en rendu final."
-                techNotes     = "Glisse le curseur dans la fenetre pour comparer directement le rendu final et le reseau d'aretes filaires."
-                tools         = @("Blender 4.x", "Low Poly", "Wireframe Pass", "Stylized Shading")
-            },
-            [PSCustomObject]@{
-                id            = "lighting-contrast"
-                title         = "Etude d'Eclairage - Ambiance Sombre vs Claire"
-                category      = "lighting"
-                categoryLabel = "Lighting and Contrast"
-                year          = "2026"
-                engine        = "Cycles X"
-                image         = "assets/projects/RenderDark.png"
-                compareImage  = "assets/projects/RenderLight.png"
-                compareLabel  = "Version Claire (RenderLight)"
-                video         = ""
-                summary       = "Comparaison directe entre une ambiance sombre contrastee et un eclairage clair."
-                description   = "Mise en regard de deux intentions lumineuses (RenderDark et RenderLight) pour analyser la perception des volumes et du relief."
-                techNotes     = "Utilise le slider interactif pour basculer progressivement entre le rendu sombre et le rendu clair."
-                tools         = @("Blender 4.x", "Lighting Study", "Cycles", "Contrast")
-            }
-        )
-        Save-ProjectsJson $defaults
-        Write-Host "[INFO] Fichier projects.json initialise avec les projets de base." -ForegroundColor Green
+    if (-not (Test-Path -LiteralPath $jsonPath)) {
+        $empty = @()
+        Save-ProjectsJson $empty
+        Write-Host "[INFO] Fichier assets\projects\projects.json initialise." -ForegroundColor Green
     }
 
     $raw = [System.IO.File]::ReadAllText($jsonPath, [System.Text.Encoding]::UTF8)
-    $parsed = ConvertFrom-Json -InputObject $raw
+    if ([string]::IsNullOrWhiteSpace($raw)) {
+        return @()
+    }
 
-    # Corrige automatiquement si une ancienne structure avec "value" s'etait glissee
+    $parsed = ConvertFrom-Json -InputObject $raw
     $flat = @()
     foreach ($item in @($parsed)) {
         if ($null -ne $item.PSObject.Properties["value"] -and $item.value -is [System.Array]) {
@@ -120,18 +67,7 @@ function Load-ProjectsJson {
     return @($flat)
 }
 
-function Show-AvailableFiles {
-    $mediaFiles = Get-ChildItem -Path $projectsDir -File | Where-Object {
-        $_.Extension -match '^\.(png|jpg|jpeg|webp|mp4|webm)$'
-    } | Select-Object -ExpandProperty Name
-
-    if ($mediaFiles.Count -gt 0) {
-        Write-Host "Fichiers disponibles dans assets\projects :" -ForegroundColor DarkGray
-        Write-Host ("  " + ($mediaFiles -join ", ")) -ForegroundColor DarkGray
-    }
-}
-
-function Resolve-AssetPath([string]$rawInput) {
+function Import-AssetToProjectFolder([string]$rawInput, [string]$slug, [string]$projectFolderPath) {
     if ([string]::IsNullOrWhiteSpace($rawInput)) {
         return ""
     }
@@ -142,24 +78,34 @@ function Resolve-AssetPath([string]$rawInput) {
         return $clean
     }
 
-    $normalizedRel = ($clean -replace '\\', '/').TrimStart('./')
-    if ($normalizedRel -like "assets/projects/*") {
-        return $normalizedRel
-    }
+    $resolvedProjectFolder = (Resolve-Path -LiteralPath $projectFolderPath).Path
 
     if (Test-Path -LiteralPath $clean) {
         $sourceFile = Get-Item -LiteralPath $clean
-        $resolvedProjects = (Resolve-Path $projectsDir).Path
-        $destPath = Join-Path $resolvedProjects $sourceFile.Name
+        if ($sourceFile.PSIsContainer) {
+            return ""
+        }
+        $destPath = Join-Path $resolvedProjectFolder $sourceFile.Name
         if ($sourceFile.FullName -ne $destPath) {
             Copy-Item -LiteralPath $sourceFile.FullName -Destination $destPath -Force
-            Write-Host "  -> Copie dans assets/projects/$($sourceFile.Name)" -ForegroundColor DarkGray
+            Write-Host "  -> Copie dans assets/projects/$slug/$($sourceFile.Name)" -ForegroundColor DarkGray
         }
-        return "assets/projects/$($sourceFile.Name)"
+        return "assets/projects/$slug/$($sourceFile.Name)"
     }
 
-    $fileNameOnly = Split-Path $normalizedRel -Leaf
-    return "assets/projects/$fileNameOnly"
+    $fileNameOnly = Split-Path (($clean -replace '\\', '/').TrimStart('./')) -Leaf
+    $existingMatch = Get-ChildItem -Path $projectsDir -File -Recurse | Where-Object {
+        $_.Name -eq $fileNameOnly -and $_.DirectoryName -ne $resolvedProjectFolder
+    } | Select-Object -First 1
+
+    if ($null -ne $existingMatch) {
+        $destPath = Join-Path $resolvedProjectFolder $existingMatch.Name
+        Move-Item -LiteralPath $existingMatch.FullName -Destination $destPath -Force
+        Write-Host "  -> Deplace vers assets/projects/$slug/$($existingMatch.Name)" -ForegroundColor DarkGray
+        return "assets/projects/$slug/$($existingMatch.Name)"
+    }
+
+    return "assets/projects/$slug/$fileNameOnly"
 }
 
 function Add-NewProject([array]$currentList) {
@@ -172,20 +118,23 @@ function Add-NewProject([array]$currentList) {
         return $currentList
     }
 
+    $slug = Get-Slug $title
+    $projectFolder = Ensure-ProjectFolder $slug
+
     Write-Host "2. Categorie :" -ForegroundColor Cyan
-    Write-Host "   [1] Motion and Sci-Fi (motion)"
-    Write-Host "   [2] Product Design and Viz (product)"
-    Write-Host "   [3] LowPoly and Stylized (stylized)"
-    Write-Host "   [4] Lighting and Contrast (lighting)"
-    Write-Host "   [5] Topography and Curves (topo)"
+    Write-Host "   [1] Low Poly & Stylized (stylized)"
+    Write-Host "   [2] Motion & Procedural (motion)"
+    Write-Host "   [3] Environments & Sci-Fi (environment)"
+    Write-Host "   [4] Product & Brand Viz (product)"
+    Write-Host "   [5] Logo & Brand Studies (logos)"
     $catChoice = Read-Host "Choisis un numero de 1 a 5 [1]"
 
     switch ($catChoice.Trim()) {
-        "2" { $category = "product";  $categoryLabel = "Product Design and Viz" }
-        "3" { $category = "stylized"; $categoryLabel = "LowPoly and Stylized" }
-        "4" { $category = "lighting"; $categoryLabel = "Lighting and Contrast" }
-        "5" { $category = "topo";     $categoryLabel = "Topography and Curves" }
-        default { $category = "motion"; $categoryLabel = "Motion and Sci-Fi" }
+        "2" { $category = "motion";      $categoryLabel = "Motion & Procedural" }
+        "3" { $category = "environment"; $categoryLabel = "Environments & Sci-Fi" }
+        "4" { $category = "product";     $categoryLabel = "Product & Brand Viz" }
+        "5" { $category = "logos";       $categoryLabel = "Logo & Brand Studies" }
+        default { $category = "stylized"; $categoryLabel = "Low Poly & Stylized" }
     }
 
     $yearInput = Read-Host "3. Annee [2026]"
@@ -194,49 +143,50 @@ function Add-NewProject([array]$currentList) {
     $engineInput = Read-Host "4. Moteur de rendu [Cycles X]"
     $engine = if ([string]::IsNullOrWhiteSpace($engineInput)) { "Cycles X" } else { $engineInput.Trim() }
 
-    Write-Host "5. Fichiers media (tu peux glisser-deposer un fichier ou taper son nom) :" -ForegroundColor Cyan
-    Show-AvailableFiles
-    $videoRaw = Read-Host "   Fichier video (.mp4 / .webm) [Entree = aucun]"
-    $imageRaw = Read-Host "   Fichier image principale (.png / .jpg) [Entree = aucun]"
+    Write-Host "5. Fichiers du projet (glisse-depose ou tape le nom -> ranges dans assets/projects/$slug/) :" -ForegroundColor Cyan
+    $imageRaw = Read-Host "   Image principale (.png / .jpg) [Entree = aucun]"
+    $compareRaw = Read-Host "   Image secondaire / wireframe [Entree = aucun]"
+    $videoRaw = Read-Host "   Video (.mp4 / .webm) [Entree = aucun]"
+    $modelRaw = Read-Host "   Modele 3D (.glb) [Entree = aucun]"
 
-    $videoPath = Resolve-AssetPath $videoRaw
-    $imagePath = Resolve-AssetPath $imageRaw
+    $imagePath = Import-AssetToProjectFolder $imageRaw $slug $projectFolder
+    $comparePath = Import-AssetToProjectFolder $compareRaw $slug $projectFolder
+    $videoPath = Import-AssetToProjectFolder $videoRaw $slug $projectFolder
+    $modelPath = Import-AssetToProjectFolder $modelRaw $slug $projectFolder
 
-    $compareRaw = Read-Host "6. Image secondaire pour slider Avant/Apres [Entree = aucun]"
-    $comparePath = Resolve-AssetPath $compareRaw
     $compareLabel = ""
     if (-not [string]::IsNullOrWhiteSpace($comparePath)) {
-        $cmpInput = Read-Host "   Libelle image secondaire [Wireframe]"
-        $compareLabel = if ([string]::IsNullOrWhiteSpace($cmpInput)) { "Wireframe" } else { $cmpInput.Trim() }
+        $cmpInput = Read-Host "   Libelle image secondaire [Wireframe / Topologie]"
+        $compareLabel = if ([string]::IsNullOrWhiteSpace($cmpInput)) { "Wireframe / Topologie" } else { $cmpInput.Trim() }
     }
 
-    $summary = Read-Host "7. Resume court (1 phrase)"
+    $summary = Read-Host "6. Resume court (1 phrase)"
     if ([string]::IsNullOrWhiteSpace($summary)) {
         $summary = "Creation 3D realisee sous Blender."
     }
 
-    $description = Read-Host "8. Description detaillee [Entree = identique au resume]"
+    $description = Read-Host "7. Description detaillee [Entree = identique au resume]"
     if ([string]::IsNullOrWhiteSpace($description)) {
         $description = $summary
     }
 
-    $techNotes = Read-Host "9. Notes techniques [Blender / Cycles]"
+    $techNotes = Read-Host "8. Notes techniques [Blender / Cycles]"
     if ([string]::IsNullOrWhiteSpace($techNotes)) {
         $techNotes = "Modelisation, eclairage et rendu sous Blender."
     }
 
-    $toolsRaw = Read-Host "10. Outils / tags separes par des virgules [Blender, Cycles]"
+    $toolsRaw = Read-Host "9. Outils / tags separes par des virgules [Blender, Cycles]"
     $tools = if ([string]::IsNullOrWhiteSpace($toolsRaw)) {
         @("Blender", "Cycles")
     } else {
         @($toolsRaw.Split(",") | ForEach-Object { $_.Trim() } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
     }
 
-    $posInput = Read-Host "11. Placer en tete de liste ? (o/n) [o]"
+    $posInput = Read-Host "10. Placer en tete de liste ? (o/n) [o]"
     $prepend = -not ($posInput -match '^(n|non)$')
 
     $newItem = [PSCustomObject]@{
-        id            = (Get-Slug $title)
+        id            = $slug
         title         = $title.Trim()
         category      = $category
         categoryLabel = $categoryLabel
@@ -245,12 +195,15 @@ function Add-NewProject([array]$currentList) {
         image         = $imagePath
         compareImage  = $comparePath
         compareLabel  = $compareLabel
+        model         = $modelPath
         video         = $videoPath
         summary       = $summary.Trim()
         description   = $description.Trim()
         techNotes     = $techNotes.Trim()
         tools         = $tools
     }
+
+    Write-Host "[OK] Dossier pret : $projectFolder" -ForegroundColor Green
 
     if ($prepend) {
         return @($newItem) + @($currentList)
@@ -263,32 +216,88 @@ function List-Projects([array]$currentList) {
     Write-Host "--- Projets enregistres ($($currentList.Count)) ---" -ForegroundColor Cyan
     for ($i = 0; $i -lt $currentList.Count; $i++) {
         $p = $currentList[$i]
-        $mediaType = if ($p.video) { "VIDEO" } elseif ($p.compareImage) { "SLIDER" } else { "IMAGE" }
+        $tags = @()
+        if ($p.video) { $tags += "VIDEO" }
+        if ($p.compareImage) { $tags += "SLIDER" }
+        if ($p.model) { $tags += "GLB" }
+        if (-not $p.video -and $p.image) { $tags += "IMAGE" }
+        $mediaType = if ($tags.Count -gt 0) { $tags -join "+" } else { "VIDE" }
         Write-Host ("  [{0}] {1} ({2} - {3})" -f ($i + 1), $p.title, $p.categoryLabel, $mediaType)
     }
 }
 
-function Remove-Project([array]$currentList) {
+function Remove-Projects([array]$currentList) {
     List-Projects $currentList
-    if ($currentList.Count -eq 0) { return $currentList }
-    $choice = Read-Host "Numero du projet a supprimer (ou Entree pour annuler)"
-    if ([string]::IsNullOrWhiteSpace($choice)) { return $currentList }
 
-    $idx = 0
-    if ([int]::TryParse($choice.Trim(), [ref]$idx) -and $idx -ge 1 -and $idx -le $currentList.Count) {
-        $removed = $currentList[$idx - 1].title
-        $remaining = @()
-        for ($i = 0; $i -lt $currentList.Count; $i++) {
-            if ($i -ne ($idx - 1)) {
-                $remaining += $currentList[$i]
-            }
+    $subFolders = @(Get-ChildItem -Path $projectsDir -Directory -ErrorAction SilentlyContinue)
+    if ($subFolders.Count -gt 0) {
+        Write-Host ""
+        Write-Host "--- Dossiers presents dans assets\projects ---" -ForegroundColor DarkCyan
+        for ($d = 0; $d -lt $subFolders.Count; $d++) {
+            Write-Host ("  [D{0}] {1}" -f ($d + 1), $subFolders[$d].Name)
         }
-        Write-Host "[OK] Projet supprime : $removed" -ForegroundColor Green
-        return $remaining
     }
 
-    Write-Host "Numero invalide : aucune suppression effectuee." -ForegroundColor Yellow
-    return $currentList
+    $choice = Read-Host "Numeros a supprimer (ex: 1, 3 ou D1, D2 ; Entree = annuler)"
+    if ([string]::IsNullOrWhiteSpace($choice)) { return $currentList }
+
+    $deleteFolderInput = Read-Host "Supprimer aussi les dossiers correspondants sur le disque ? (o/n) [o]"
+    $deleteFolders = -not ($deleteFolderInput -match '^(n|non)$')
+
+    $tokens = @($choice.Split(",") | ForEach-Object { $_ -split '\s+' } | ForEach-Object { $_.Trim() } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+
+    $indicesToRemove = New-Object System.Collections.Generic.HashSet[int]
+    $foldersToRemove = New-Object System.Collections.Generic.HashSet[string]
+
+    foreach ($token in $tokens) {
+        if ($token -match '^[dD](\d+)$') {
+            $dIdx = [int]$matches[1]
+            if ($dIdx -ge 1 -and $dIdx -le $subFolders.Count) {
+                $targetFolderName = $subFolders[$dIdx - 1].Name
+                [void]$foldersToRemove.Add($targetFolderName)
+                for ($i = 0; $i -lt $currentList.Count; $i++) {
+                    $pSlug = if ($currentList[$i].id) { $currentList[$i].id } else { Get-Slug $currentList[$i].title }
+                    if ($pSlug -eq $targetFolderName) {
+                        [void]$indicesToRemove.Add($i)
+                    }
+                }
+            } else {
+                Write-Host "Numero de dossier invalide : $token" -ForegroundColor Yellow
+            }
+        } else {
+            $num = 0
+            if ([int]::TryParse($token, [ref]$num) -and $num -ge 1 -and $num -le $currentList.Count) {
+                $zeroIdx = $num - 1
+                [void]$indicesToRemove.Add($zeroIdx)
+                $proj = $currentList[$zeroIdx]
+                $slug = if ($proj.id) { $proj.id } else { Get-Slug $proj.title }
+                [void]$foldersToRemove.Add($slug)
+            } else {
+                Write-Host "Numero invalide ignore : $token" -ForegroundColor Yellow
+            }
+        }
+    }
+
+    if ($deleteFolders -and $foldersToRemove.Count -gt 0) {
+        foreach ($folderName in $foldersToRemove) {
+            $fullFolderPath = Join-Path $projectsDir $folderName
+            if (Test-Path -LiteralPath $fullFolderPath) {
+                Remove-Item -LiteralPath $fullFolderPath -Recurse -Force
+                Write-Host "[DOSSIER SUPPRIME] assets\projects\$folderName" -ForegroundColor Red
+            }
+        }
+    }
+
+    $remaining = @()
+    for ($i = 0; $i -lt $currentList.Count; $i++) {
+        if (-not $indicesToRemove.Contains($i)) {
+            $remaining += $currentList[$i]
+        } else {
+            Write-Host "[OK] Projet retire du JSON : $($currentList[$i].title)" -ForegroundColor Green
+        }
+    }
+
+    return $remaining
 }
 
 # ==============================================================================
@@ -300,7 +309,7 @@ Write-Host ""
 Write-Host "=== DesignBlendArt / BlendArt - Gestionnaire de Projets ===" -ForegroundColor Cyan
 Write-Host "  [1] Ajouter un projet"
 Write-Host "  [2] Lister les projets"
-Write-Host "  [3] Supprimer un projet"
+Write-Host "  [3] Supprimer un ou plusieurs projets / dossiers"
 $action = Read-Host "Que veux-tu faire ? [1]"
 
 switch ($action.Trim()) {
@@ -308,13 +317,18 @@ switch ($action.Trim()) {
         List-Projects $projects
     }
     "3" {
-        $projects = Remove-Project $projects
+        $projects = Remove-Projects $projects
         Save-ProjectsJson $projects
+        Write-Host ""
+        Write-Host "[OK] assets\projects\projects.json mis a jour ($($projects.Count) projet(s) restant(s))." -ForegroundColor Green
     }
     default {
         $projects = Add-NewProject $projects
         Save-ProjectsJson $projects
         Write-Host ""
-        Write-Host "[OK] projects.json mis a jour ($($projects.Count) projet(s) au total)." -ForegroundColor Green
+        Write-Host "[OK] assets\projects\projects.json mis a jour ($($projects.Count) projet(s) au total)." -ForegroundColor Green
     }
 }
+
+Write-Host ""
+Read-Host "Appuie sur Entree pour fermer cette fenetre..."

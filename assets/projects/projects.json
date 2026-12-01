@@ -1,132 +1,208 @@
 [
-  {
-    "id": "energy-stream-digital-topography-loop",
-    "title": "Energy Stream - Digital Topography Loop",
-    "category": "Motion and Sci-Fi",
-    "categorySlug": "motion",
-    "year": "2025",
-    "engine": "Blender",
-    "image": "",
-    "compareImage": "",
-    "compareLabel": "",
-    "video": "assets/projects/0001-0250.mp4",
-    "model3d": null,
-    "summary": "A visual exploration merging luminous energy and techno-organic surfaces. This animated study presents undulating abstract curves traversed by shifting waves of orange light, evoking the emergence of data through a digital landscape. All geometry and effects were created procedurally in Blender, leveraging curve modifiers, emission shaders, and camera depth-of-field for cinematic impact.",
-    "description": "A visual exploration merging luminous energy and techno-organic surfaces. This animated study presents undulating abstract curves traversed by shifting waves of orange light, evoking the emergence of data through a digital landscape. All geometry and effects were created procedurally in Blender, leveraging curve modifiers, emission shaders, and camera depth-of-field for cinematic impact.",
-    "techNotes": "The concept was to illustrate a rhythmic flow—data or energy—moving seamlessly across a pixelated field, reminiscent of electronic topography or futuristic circuit boards. Variations in intensity and movement were achieved through animation nodes and custom shader tweaks.",
-    "tools": [
-      "Blender",
-      "Cycles",
-      "Geometry Nodes",
-      "Light Trails"
-    ]
-  },
-  {
-    "id": "scifi-animation",
-    "title": "SciFi Animation - Étude de Mouvement",
-    "category": "Motion and Sci-Fi",
-    "categorySlug": "motion",
-    "year": "2025",
-    "engine": "Blender / Cycles and Eevee",
-    "image": "",
-    "compareImage": "",
-    "compareLabel": "",
-    "video": "assets/projects/SciFi-Animation_Compress.mp4",
-    "model3d": null,
-    "summary": "Animation 3D de science-fiction compressée pour aperçu fluide dans le portfolio.",
-    "description": "Essai d'animation et de mise en scène orienté science-fiction pour tester l'intégration de séquences vidéo dans la vitrine DesignBlendArt.",
-    "techNotes": "Survole la carte pour lancer la boucle muette, ou clique pour ouvrir le lecteur complet dans la fenêtre.",
-    "tools": [
-      "Blender",
-      "Animation",
-      "MP4 Loop",
-      "Sci-Fi"
-    ]
-  },
-  {
-    "id": "keyboard-render",
-    "title": "Clavier Mécanique - Étude Produit",
-    "category": "Product Design and Viz",
-    "categorySlug": "product",
-    "year": "2025",
-    "engine": "Cycles X",
-    "image": "assets/projects/RenderKeyBoard.png",
-    "compareImage": "",
-    "compareLabel": "Wireframe",
-    "video": "",
-    "model3d": null,
-    "summary": "Modélisation hard-surface et mise en lumière studio d'un clavier sous Blender.",
-    "description": "Travail de précision sur les touches, le châssis, les chanfreins et la lecture des reflets en rendu produit.",
-    "techNotes": "Éclairage dirigé pour souligner les arêtes et matières contrastées entre touches mates et châssis.",
-    "tools": [
-      "Blender 4.x",
-      "Cycles",
-      "Hard-Surface",
-      "Studio Lighting"
-    ]
-  },
-  {
-    "id": "strawberry-wireframe",
-    "title": "Strawberry - Low Poly et Maillage Filaire",
-    "category": "LowPoly and Stylized",
-    "categorySlug": "stylized",
-    "year": "2025",
-    "engine": "Cycles X",
-    "image": "assets/projects/StrawBerry.png",
-    "compareImage": "assets/projects/StrawBerryWireFrame.png",
-    "compareLabel": "Wireframe / Topologie",
-    "video": "",
-    "model3d": null,
-    "summary": "Fraise stylisée en basses polygones avec comparateur interactif Rendu vs Wireframe.",
-    "description": "Exploration stylisée mettant en évidence la propreté du maillage et la douceur des dégradés en rendu final.",
-    "techNotes": "Glisse le curseur dans la fenêtre pour comparer directement le rendu final et le réseau d'arêtes filaires.",
-    "tools": [
-      "Blender 4.x",
-      "Low Poly",
-      "Wireframe Pass",
-      "Stylized Shading"
-    ]
-  },
-  {
-    "id": "lighting-contrast",
-    "title": "Étude d'Éclairage - Ambiance Sombre vs Claire",
-    "category": "Lighting and Contrast",
-    "categorySlug": "lighting",
-    "year": "2025",
-    "engine": "Cycles X",
-    "image": "assets/projects/RenderDark.png",
-    "compareImage": "assets/projects/RenderLight.png",
-    "compareLabel": "Version Claire (RenderLight)",
-    "video": "",
-    "model3d": null,
-    "summary": "Comparaison directe entre une ambiance sombre contrastée et un éclairage clair.",
-    "description": "Mise en regard de deux intentions lumineuses (RenderDark et RenderLight) pour analyser la perception des volumes et du relief.",
-    "techNotes": "Utilise le slider interactif pour basculer progressivement entre le rendu sombre et le rendu clair.",
-    "tools": [
-      "Blender 4.x",
-      "Lighting Study",
-      "Cycles",
-      "Contrast"
-    ]
-  },
-  {
-    "id": "test-d-import",
-    "title": "Test d'import",
-    "category": "Lighting and Contrast",
-    "categorySlug": "lighting",
-    "year": "2023",
-    "engine": "Blender",
-    "image": "",
-    "compareImage": "",
-    "compareLabel": "",
-    "video": "assets/projects/animation0001-0200.mp4",
-    "model3d": null,
-    "summary": "Test d'import pour voir où va le test",
-    "description": "Le résumé long que l'on me demande de mettre",
-    "techNotes": "Les notes techniques sur le rendu et l'intégration du test.",
-    "tools": [
-      "Blender",
-      "Cycles"
-    ]
-  }
+    {
+        "id":  "keyboardanim",
+        "title":  "KeyboardAnim",
+        "category":  "motion",
+        "categoryLabel":  "Motion \u0026 Procedural",
+        "year":  "2025",
+        "engine":  "Cycles X",
+        "image":  "assets/projects/keyboardanim/RenderKeyBoard.png",
+        "compareImage":  "",
+        "compareLabel":  "",
+        "model":  "",
+        "video":  "assets/projects/keyboardanim/KeyBoardAnim0001-0140.mp4",
+        "summary":  "Creation 3D realisee sous Blender.",
+        "description":  "Creation 3D realisee sous Blender.",
+        "techNotes":  "Modelisation, eclairage et rendu sous Blender.",
+        "tools":  [
+                      "Blender",
+                      "Cycles"
+                  ]
+    },
+    {
+        "id":  "logo-reveal",
+        "title":  "Logo Reveal ✨",
+        "category":  "logos",
+        "categoryLabel":  "Logo \u0026 Brand Studies",
+        "year":  "2025",
+        "engine":  "Cycles X",
+        "image":  "assets/projects/logo-reveal/Cycle.png",
+        "compareImage":  "assets/projects/logo-reveal/Evee.png",
+        "compareLabel":  "Wireframe / Topologie",
+        "model":  "",
+        "video":  "assets/projects/logo-reveal/0010-0250.mp4",
+        "summary":  "Creation 3D realisee sous Blender.",
+        "description":  "Creation 3D realisee sous Blender.",
+        "techNotes":  "Modelisation, eclairage et rendu sous Blender.",
+        "tools":  [
+                      "Blender",
+                      "Cycles"
+                  ]
+    },
+    {
+        "id":  "energy-stream-digital-topography-loop",
+        "title":  "Energy Stream - Digital Topography Loop⚡",
+        "category":  "motion",
+        "categoryLabel":  "Motion \u0026 Procedural",
+        "year":  "2025",
+        "engine":  "Cycles X",
+        "image":  "assets/projects/energy-stream-digital-topography-loop/Pictures.png",
+        "compareImage":  "",
+        "compareLabel":  "",
+        "model":  "",
+        "video":  "assets/projects/energy-stream-digital-topography-loop/LightTrail.mp4",
+        "summary":  "Creation 3D realisee sous Blender.",
+        "description":  "Creation 3D realisee sous Blender.",
+        "techNotes":  "Modelisation, eclairage et rendu sous Blender.",
+        "tools":  [
+                      "Blender",
+                      "Cycles"
+                  ]
+    },
+    {
+        "id":  "light-and-dark-modes",
+        "title":  "Light and Dark modes",
+        "category":  "motion",
+        "categoryLabel":  "Motion \u0026 Procedural",
+        "year":  "2025",
+        "engine":  "Cycles X",
+        "image":  "assets/projects/light-and-dark-modes/RenderLight.png",
+        "compareImage":  "assets/projects/light-and-dark-modes/RenderDark.png",
+        "compareLabel":  "Wireframe / Topologie",
+        "model":  "",
+        "video":  "assets/projects/light-and-dark-modes/Test0001-0120.mp4",
+        "summary":  "Creation 3D realisee sous Blender.",
+        "description":  "Creation 3D realisee sous Blender.",
+        "techNotes":  "Modelisation, eclairage et rendu sous Blender.",
+        "tools":  [
+                      "Blender",
+                      "Cycles"
+                  ]
+    },
+    {
+        "id":  "digital-river-photorealistic-3d-landscape",
+        "title":  "Digital River - Photorealistic 3D Landscape",
+        "category":  "environment",
+        "categoryLabel":  "Environments \u0026 Sci-Fi",
+        "year":  "2024",
+        "engine":  "Cycles X",
+        "image":  "assets/projects/digital-river-photorealistic-3d-landscape/Render 01.png",
+        "compareImage":  "assets/projects/digital-river-photorealistic-3d-landscape/Render 02.jpg",
+        "compareLabel":  "Wireframe / Topologie",
+        "model":  "",
+        "video":  "assets/projects/digital-river-photorealistic-3d-landscape/Final Animation0001-0250.mp4",
+        "summary":  "Creation 3D realisee sous Blender.",
+        "description":  "Creation 3D realisee sous Blender.",
+        "techNotes":  "Modelisation, eclairage et rendu sous Blender.",
+        "tools":  [
+                      "Blender",
+                      "Cycles"
+                  ]
+    },
+    {
+        "id":  "pop-fizz-color",
+        "title":  "Pop, fizz, color! 🍻✨",
+        "category":  "product",
+        "categoryLabel":  "Product \u0026 Brand Viz",
+        "year":  "2023",
+        "engine":  "Cycles X",
+        "image":  "assets/projects/pop-fizz-color/Rendu 2-Traité.jpg",
+        "compareImage":  "",
+        "compareLabel":  "",
+        "model":  "",
+        "video":  "assets/projects/pop-fizz-color/Movies.mp4",
+        "summary":  "Creation 3D realisee sous Blender.",
+        "description":  "Creation 3D realisee sous Blender.",
+        "techNotes":  "Modelisation, eclairage et rendu sous Blender.",
+        "tools":  [
+                      "Blender",
+                      "Cycles"
+                  ]
+    },
+    {
+        "id":  "cute-low-poly-strawberries",
+        "title":  "Cute Low Poly Strawberries 🍓",
+        "category":  "stylized",
+        "categoryLabel":  "LowPoly and Stylized",
+        "year":  "2025",
+        "engine":  "Cycles X",
+        "image":  "assets/projects/cute-low-poly-strawberries/StrawBerry.png",
+        "compareImage":  "assets/projects/cute-low-poly-strawberries/StrawBerryWireFrame.png",
+        "compareLabel":  "C:\\Users\\arthu\\01_Perso\\01_Appli\\01_Blender\\designblendart-site\\assets\\projects\\cute-low-poly-strawberries\\StrawBerryWireFrame.png",
+        "model":  "assets/projects/cute-low-poly-strawberries/strawberry.glb",
+        "video":  "",
+        "summary":  "Étude low-poly de trois fraises stylisées aux teintes pastel avec comparateur Rendu vs Wireframe.",
+        "description":  "Composition ludique de trois fraises en basses polygones aux dégradés doux et aux formes arrondies, mise en valeur sur un fond dégradé pastel. Le travail met l\u0027accent sur la lisibilité des volumes, le contraste entre le rouge corail du fruit, le vert sauge des feuilles et les akènes clairs, tout en conservant une topologie légère et propre.",
+        "techNotes":  "Glisse le curseur dans la modale pour comparer le rendu final et le maillage filaire ; topologie soignée pour conserver des volumes lisibles et un rendu fluide.",
+        "tools":  [
+                      "Blender",
+                      "Cycles X",
+                      "Low Poly",
+                      "Wireframe"
+                  ]
+    },
+    {
+        "id":  "cute-low-poly-carrots",
+        "title":  "Cute Low Poly Carrots 🥕",
+        "category":  "stylized",
+        "categoryLabel":  "LowPoly and Stylized",
+        "year":  "2025",
+        "engine":  "Cycles X",
+        "image":  "assets/projects/cute-low-poly-carrots/CuteCarrot.png",
+        "compareImage":  "assets/projects/cute-low-poly-carrots/LowPolyCarrotWireframe.png",
+        "compareLabel":  "Wireframe / Topologie",
+        "model":  "",
+        "video":  "",
+        "summary":  "Une exploration ludique de la modélisation low-poly avec une touche kawaii adorable.",
+        "description":  "Ces carottes 3D stylisées associent une géométrie minimaliste à des dégradés vibrants et un ombrage doux pour créer des assets charmants et prêts pour le jeu. Le design cherche l\u0027équilibre entre simplicité et personnalité : chaque carotte présente une topologie propre et des transitions de couleurs fluides qui donnent vie aux modèles tout en conservant un nombre de polygones ultra-faible. Réalisé entièrement dans Blender, ce projet met en avant des techniques de modélisation efficaces, idéales pour les jeux mobiles, les animations stylisées ou des scènes 3D légères.",
+        "techNotes":  "The challenge was to convey the organic curves and appealing silhouette of a carrot using minimal geometry while keeping the models optimized for real-time rendering. The wireframe view demonstrates the clean edge flow and strategic polygon placement that makes these assets both visually appealing and performance-friendly.",
+        "tools":  [
+                      "Blender",
+                      "Cycles X",
+                      "Low Poly",
+                      "Game-Ready"
+                  ]
+    },
+    {
+        "id":  "cute-low-poly-bananas",
+        "title":  "Cute Low Poly Bananas 🍌",
+        "category":  "stylized",
+        "categoryLabel":  "LowPoly and Stylized",
+        "year":  "2025",
+        "engine":  "Cycles X",
+        "image":  "assets/projects/cute-low-poly-bananas/CuteBanana.png",
+        "compareImage":  "assets/projects/cute-low-poly-bananas/CuteBananaWireframe.png",
+        "compareLabel":  "Wireframe / Topologie",
+        "model":  "",
+        "video":  "",
+        "summary":  "Low poly study of three bananas on a warm background with a Final Render vs Wireframe comparator.",
+        "description":  "Collection stylisée de bananes en basses polygones aux dégradés doux, mettant en valeur les courbes organiques et le contraste entre rendu coloré et maillage filaire.",
+        "techNotes":  "Glisse le curseur dans la modale pour comparer directement le rendu final et le réseau d\u0027arêtes filaires.",
+        "tools":  [
+                      "Blender",
+                      "Cycles X",
+                      "Low Poly",
+                      "Wireframe"
+                  ]
+    },
+    {
+        "id":  "vitamin-boost",
+        "title":  "Vitamin Boost 🍊",
+        "category":  "product",
+        "categoryLabel":  "Product \u0026 Brand Viz",
+        "year":  "2023",
+        "engine":  "Cycles X",
+        "image":  "assets/projects/vitamin-boost/Render 1.jpg",
+        "compareImage":  "",
+        "compareLabel":  "",
+        "model":  "",
+        "video":  "assets/projects/vitamin-boost/Animation Render.mp4",
+        "summary":  "A high-end 3D product visualization created for a commercial beverage presentation.",
+        "description":  "A high-end 3D product visualization created for a commercial beverage presentation.",
+        "techNotes":  "Modelisation, eclairage et rendu sous Blender.",
+        "tools":  [
+                      "Blender",
+                      "Cycles"
+                  ]
+    }
 ]
